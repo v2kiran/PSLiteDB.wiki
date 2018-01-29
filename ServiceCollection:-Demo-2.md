@@ -14,6 +14,18 @@ Open-LiteDBConnection -Database $dbPath
 ## Create a Collection.
 ```powershell
 New-LiteDBCollection -Collection SvcCollection
+
+# verify that the collection was created
+Get-LiteDBCollectionName
+```
+
+## Create an Index.
+```powershell
+# Creates an index in the collection `SvcCollection` with all `DisplayName` property values in `lowercase`
+New-LiteDBIndex -Collection SvcCollection -Field DisplayName -Expression "LOWER($.DisplayName)"
+
+# verify that the index was created
+Get-LiteDBIndex -Collection SvcCollection
 ```
 
 ## Insert Records
