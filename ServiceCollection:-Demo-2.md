@@ -103,4 +103,10 @@ New-LiteDBQuery -Field Status -Value 3 -Operator GT | Find-LiteDBDocument -Colle
 
 # Find all records whose `Status` property lessthan 3 meaning `stopped`
 New-LiteDBQuery -Field Status -Value 3 -Operator LT | Find-LiteDBDocument -Collection SvcCollection
+
+# Combining queries with AND ($QueryLDB is an alias for the litedb query class)
+Find-LiteDBDocument -Collection SvcCollection -Query ($QueryLDB::And($QueryLDB::StartsWith("DisplayName","Blue"),$QueryLDB::GT("Status",3)))
+
+# Combining queries with OR
+Find-LiteDBDocument -Collection SvcCollection -Query ($QueryLDB::Or($QueryLDB::StartsWith("DisplayName","Blue"),$QueryLDB::Contains("DisplayName","Encryption")))
 ```
