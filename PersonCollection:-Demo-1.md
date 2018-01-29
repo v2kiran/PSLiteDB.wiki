@@ -1,5 +1,3 @@
-# PSLiteDB
-
 Create a new LiteDB database
 ```powershell
 $dbPath = "C:\temp\LiteDB\Person.db"
