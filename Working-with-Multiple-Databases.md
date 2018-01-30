@@ -64,3 +64,12 @@ Get-LiteDBCollectionName -Connection $CPU_DB_Conn | Find-LiteDBDocument
 Get-LiteDBCollectionName | Find-LiteDBDocument 
 
 ```
+
+# Close connections to DB 1 & DB 2
+```powershell
+# close db1 connection
+Close-LiteDBConnection
+
+# close db2 connection
+Close-LiteDBConnection -Connection $CPU_DB_Conn
+```
