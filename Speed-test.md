@@ -1,23 +1,41 @@
+# Import Module
+```powershell 
 Import-Module PSLiteDB
+```
 
-#create database
+# Create database
+```powershell 
 $dbPath = "C:\temp\LiteDB\speedtest.db"
 New-LiteDBDatabase -Path $dbPath -Verbose
+```
 
-#Connect Database
+
+# Connect database
+```powershell
 Open-LiteDBConnection -Database $dbPath
+```
 
-#Create a Collection.
+# Create a collection.
+```powershell
 New-LiteDBCollection -Collection P1
+```
 
-# verify that the collection was created.
+
+# Verify collection creation.
+```powershell
 Get-LiteDBCollectionName
+```
 
-# start timing the operation
+
+# Start timing the conversion
+```powershell
 $time_bsonconversion = [System.Diagnostics.Stopwatch]::new()
 $time_bsonconversion.Start()
+```
 
-#Insert 30000 records
+
+# Insert 30000 records
+```powershell
 $array = 1..30000 | ForEach-Object {
     [PSCustomObject]@{
         FirstName = "user-{0}" -f $_
@@ -28,36 +46,46 @@ $array = 1..30000 | ForEach-Object {
 
     }
 } | ConvertTo-LiteDBBSON -As Array
+```
 
-# stop timing
+
+# Stop timing conversion
+```powershell
 $time_bsonconversion.Stop()
+```
 
-# start timing for insert
+
+# Start timing for insert
+```powershell
 $time_bsonInsert = [System.Diagnostics.Stopwatch]::new()
 $time_bsonInsert.Start()
+```
 
+
+# Bulk insert 10,000 documents per batch
+```powershell
 Add-LiteDBDocument -Collection P1 -BsonDocumentArray $array -BatchSize 10000 -BulkInsert
+```
 
-# stop timing
+
+# Stop timing insert
+```powershell
 $time_bsonInsert.Stop()
+```
+
 
 
 # view results
+```powershell
 $time_bsonconversion
 $time_bsonInsert
-
-<#
-
-Time to Convert 30,000 PSObjects to BSON = 1 min 35 seconds
-
-IsRunning Elapsed          ElapsedMilliseconds ElapsedTicks
---------- -------          ------------------- ------------
-    False 00:01:34.5585013               94558    945585013
+```
 
 
-    Time to insert 30,000 BSON Documents = 1 second
 
-IsRunning Elapsed          ElapsedMilliseconds ElapsedTicks
---------- -------          ------------------- ------------
-    False 00:00:01.0931717                1093     10931717
-#>
+
+### Time to Convert 30,000 PSObjects to BSON = 1 min 35 seconds
+
+### Time to insert 30,000 BSON Documents     = 1 second 👌
+
+
