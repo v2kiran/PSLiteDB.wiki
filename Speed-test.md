@@ -1,8 +1,5 @@
-## Insert _30,000_ Records with 4 properties - 2 minutes
+Import-Module PSLiteDB
 
-***
-
-```powershell
 #create database
 $dbPath = "C:\temp\LiteDB\speedtest.db"
 New-LiteDBDatabase -Path $dbPath -Verbose
@@ -17,25 +14,50 @@ New-LiteDBCollection -Collection P1
 Get-LiteDBCollectionName
 
 # start timing the operation
-$watch = [System.Diagnostics.Stopwatch]::new()
-$watch.Start()
+$time_bsonconversion = [System.Diagnostics.Stopwatch]::new()
+$time_bsonconversion.Start()
 
 #Insert 30000 records
-1..30000 | Foreach-Object {
+$array = 1..30000 | ForEach-Object {
     [PSCustomObject]@{
-        FirstName  = "user-{0}" -f $_
-        LastName   = "lastname-{0}" -f $_
-        Age        = $_
-        Date =   Get-Date
-        Long =  (Get-Date).Ticks
+        FirstName = "user-{0}" -f $_
+        LastName  = "lastname-{0}" -f $_
+        Age       = $_
+        Date      = Get-Date
+        Long      = (Get-Date).Ticks
 
     }
-} | ConvertTo-LiteDBBSON | Add-LiteDBDocument -Collection P1 -BulkInsert -BatchSize 5000
-
+} | ConvertTo-LiteDBBSON -As Array
 
 # stop timing
-$watch.Stop()
+$time_bsonconversion.Stop()
+
+# start timing for insert
+$time_bsonInsert = [System.Diagnostics.Stopwatch]::new()
+$time_bsonInsert.Start()
+
+Add-LiteDBDocument -Collection P1 -BsonDocumentArray $array -BatchSize 10000 -BulkInsert
+
+# stop timing
+$time_bsonInsert.Stop()
+
 
 # view results
-$watch
-```
+$time_bsonconversion
+$time_bsonInsert
+
+<#
+
+Time to Convert 30,000 PSObjects to BSON = 1 min 35 seconds
+
+IsRunning Elapsed          ElapsedMilliseconds ElapsedTicks
+--------- -------          ------------------- ------------
+    False 00:01:34.5585013               94558    945585013
+
+
+    Time to insert 30,000 BSON Documents = 1 second
+
+IsRunning Elapsed          ElapsedMilliseconds ElapsedTicks
+--------- -------          ------------------- ------------
+    False 00:00:01.0931717                1093     10931717
+#>
